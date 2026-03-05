@@ -15,8 +15,7 @@ import pandas as pd
 from datetime import datetime
 from xml.etree.ElementTree import Element, SubElement, tostring
 from xml.dom import minidom
-from GetUserFullNameByNTID import get_full_name
-
+from shared_functions import get_test_type, get_full_name
 
 # ----------------------------- Helpers -----------------------------
 
@@ -153,10 +152,10 @@ def fill_testcategory_and_releasetype(parent, rb_cat_val):
     tokens = set(t.upper().replace(" ", "") for t in raw_tokens)
 
     # User-facing category tokens
-    cat2 = "CAT2" in tokens
-    cat3 = "CAT3" in tokens
-    cat4 = "CAT4" in tokens
-    cat5 = "CAT5" in tokens
+    cat2 = "2" in tokens
+    cat3 = "3" in tokens
+    cat4 = "4" in tokens
+    cat5 = "5" in tokens
     regression = ("REG" in tokens) or ("REGRESSION" in tokens)
 
     # Backward-compat: accept RT tokens too, and reflect them into categories
@@ -257,9 +256,14 @@ def build_xml_from_row(row):
         ow = SubElement(tc, "OWNER")
         ow.text = " "
 
+    #Test_Type
+    if get_test_type() == "System Test":
+        type_el = SubElement(g, "Type")
+        rbt = SubElement(type_el, "RBTSystem")
+    else:
+        type_el = SubElement(g, "Type")
+        rbt = SubElement(type_el, "RBTSW")       
 
-    type_el = SubElement(g, "Type")
-    rbt = SubElement(type_el, "RBTSystem")
     tenv = SubElement(rbt, "TestEnvironment")
     fill_environment(tenv, text(row.get("RB_TestEnvironment")))
 

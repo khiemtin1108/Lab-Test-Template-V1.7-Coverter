@@ -15,6 +15,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 
 from xml_converter_core_v2 import convert_excel_to_xml
+from shared_functions import set_test_type
 
 
 class ExcelXMLConverterGUI:
@@ -101,18 +102,33 @@ class ExcelXMLConverterGUI:
                                        text="Generate XML",
                                        style="Accent.TButton",
                                        command=self.generate)
-        self.generate_btn.grid(row=3, column=1, pady=12)
+        self.generate_btn.grid(row=4, column=1, pady=12)
 
         # Progress bar (hidden initially)
         self.progress = ttk.Progressbar(frm,
                                         mode="indeterminate",
                                         style="Color.Horizontal.TProgressbar")
-        self.progress.grid(row=4, column=1, sticky="we", pady=(10, 0))
+        self.progress.grid(row=5, column=1, sticky="we", pady=(10, 0))
         self.progress.grid_remove()
 
         # Status bar
         self.status = ttk.Label(self.root, text="Ready", anchor="w")
         self.status.pack(fill="x", side="bottom")
+
+        #Test Type
+        ttk.Label(frm, text="Test Type:").grid(row=3, column=0, sticky="w")
+
+        self.test_type_var = tk.StringVar()
+        self.test_type_combo = ttk.Combobox(
+            frm,
+            textvariable=self.test_type_var,
+            values=["Software Test", "System Test"],
+            state="readonly",
+            width=40
+        )
+        self.test_type_combo.grid(row=3, column=1, sticky="w", padx=6)
+        self.test_type_combo.current(0)
+
 
         frm.columnconfigure(1, weight=1)
 
@@ -155,6 +171,9 @@ class ExcelXMLConverterGUI:
         if not outdir or not os.path.isdir(outdir):
             messagebox.showerror("Error", "Please select a valid output folder.")
             return
+
+        # Đồng bộ test_type sang shared_functions trước khi convert
+        set_test_type(self.test_type_var.get())
 
         self.status.config(text="Generating XML files…")
         self.generate_btn.config(state="disabled")
